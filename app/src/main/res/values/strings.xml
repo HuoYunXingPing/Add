@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Abb</string>
+    <string name="home">首页</string>
+    <string name="explore">统计</string>
+    <string name="message">消息</string>
+    <string name="mine">我的</string>
+</resources>
