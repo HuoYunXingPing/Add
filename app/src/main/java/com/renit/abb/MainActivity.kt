@@ -66,7 +66,7 @@ class MainActivity : ComponentActivity() {
                         composable(Route.HOME) { 
                             HomeScreen(viewModel) 
                         }
-                        composable(Route.EXPLORE) { ExploreScreen(viewModel) }
+//                        composable(Route.EXPLORE) { ExploreScreen(viewModel) }
                         composable(Route.ADD_TRANSACTION) {
                             AddTransactionScreen(
                                 onNavigateBack = { navController.popBackStack() },
@@ -75,7 +75,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             )
                         }
-                        composable(Route.MESSAGE) { ExploreScreen(viewModel) }
+//                        composable(Route.MESSAGE) { ExploreScreen(viewModel) }
                         composable(Route.MINE) { ExploreScreen(viewModel) }
                     }
                 }
@@ -102,8 +102,8 @@ data class BottomNavItem(
 fun BottomNavigationBar(navController: NavHostController) {
     val navItems = listOf(
         BottomNavItem(Route.HOME, R.string.home, android.R.drawable.ic_menu_view),
-        BottomNavItem(Route.EXPLORE, R.string.explore, android.R.drawable.ic_menu_search),
-        BottomNavItem(Route.MESSAGE, R.string.message, android.R.drawable.ic_menu_recent_history),
+//        BottomNavItem(Route.EXPLORE, R.string.explore, android.R.drawable.ic_menu_search),
+//        BottomNavItem(Route.MESSAGE, R.string.message, android.R.drawable.ic_menu_recent_history),
         BottomNavItem(Route.MINE, R.string.mine, android.R.drawable.ic_menu_myplaces)
     )
 
@@ -113,7 +113,7 @@ fun BottomNavigationBar(navController: NavHostController) {
             val currentDestination = navBackStackEntry?.destination
             
             navItems.forEachIndexed { index, item ->
-                if (index == 2) {
+                if (index == 1) {
                     Box(
                         modifier = Modifier.weight(1f),
                         contentAlignment = Alignment.Center
