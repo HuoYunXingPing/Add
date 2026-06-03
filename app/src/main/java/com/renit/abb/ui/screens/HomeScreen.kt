@@ -21,9 +21,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -299,7 +302,7 @@ fun TransactionItem(
     
     // 使用动画平滑过渡，增加滑动距离确保删除按钮完整显示
     val animatedOffset by animateIntAsState(
-        targetValue = if (isSwiped) -250 else 0,
+        targetValue = if (isSwiped) -150 else 0,
         animationSpec = tween(durationMillis = 200),
         label = "swipeAnimation"
     )
@@ -332,10 +335,11 @@ fun TransactionItem(
                     .padding(horizontal = 24.dp, vertical = 16.dp)
                     .clickable { showDeleteDialog = true }
             ) {
-                Text(
-                    text = "删除",
-                    fontSize = 14.sp,
-                    color = Color.White
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = "删除",
+                    tint = Color.White,
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
