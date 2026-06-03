@@ -37,6 +37,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -80,12 +81,20 @@ fun AddTransactionScreen(
     // 状态管理：交易类型、金额、分类、备注、日期
     var transactionType by remember { mutableStateOf(TransactionType.EXPENSE) }
     var amount by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("") }
+    // 根据交易类型设置默认分类
+    var category by remember { mutableStateOf("日常支出") }
     var description by remember { mutableStateOf("") }
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
     
     val context = LocalContext.current
     val today = LocalDate.now()
+    
+    // 当交易类型切换时，更新默认分类
+    LaunchedEffect(transactionType) {
+        if (category.isEmpty() || category == "日常支出" || category == "其他收入") {
+            category = if (transactionType == TransactionType.EXPENSE) "日常支出" else "其他收入"
+        }
+    }
 
     Scaffold(
         topBar = {

@@ -1,6 +1,10 @@
 package com.renit.abb.ui.screens
 
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -16,15 +21,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,11 +38,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.renit.abb.data.CategorySummary
@@ -285,7 +283,8 @@ fun HomeScreen(viewModel: AccountBookViewModel) {
 /**
  * 交易记录项组件
  * 
- * 显示单条交易记录的详细信息，包括分类图标、分类名称、备注、金额和删除按钮
+ * 显示单条交易记录的详细信息，包括分类图标、分类名称、备注、金额
+ * 支持左滑显示删除按钮
  * 
  * @param transaction 交易记录数据
  * @param onDelete 删除回调函数
@@ -296,6 +295,14 @@ fun TransactionItem(
     onDelete: () -> Unit
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var isSwiped by remember { mutableStateOf(false) }
+    
+    // 使用动画平滑过渡，增加滑动距离确保删除按钮完整显示
+    val animatedOffset by animateIntAsState(
+        targetValue = if (isSwiped) -250 else 0,
+        animationSpec = tween(durationMillis = 200),
+        label = "swipeAnimation"
+    )
     
     // 根据交易类型设置颜色和前缀
     val isIncome = transaction.type == TransactionType.INCOME
@@ -303,88 +310,115 @@ fun TransactionItem(
     val amountPrefix = if (isIncome) "+" else "-"
     val categoryColor = if (isIncome) IncomeGreen.copy(alpha = 0.1f) else ExpenseRed.copy(alpha = 0.1f)
 
-    // 交易记录卡片
-    Card(
+    // 可滑动的交易记录项
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(2.dp, RoundedCornerShape(12.dp)),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+            .height(64.dp)
     ) {
-        Row(
+        // 底层：删除按钮（红色背景）
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .fillMaxSize()
+                .background(ExpenseRed, RoundedCornerShape(16.dp)),
+            contentAlignment = Alignment.CenterEnd
         ) {
-            // 左侧：分类图标和文字信息
+            // 删除图标和文字
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .padding(horizontal = 24.dp, vertical = 16.dp)
+                    .clickable { showDeleteDialog = true }
             ) {
-                // 分类图标（显示分类首字母）
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(categoryColor),
-                    contentAlignment = Alignment.Center
+                Text(
+                    text = "删除",
+                    fontSize = 14.sp,
+                    color = Color.White
+                )
+            }
+        }
+        
+        // 上层：交易记录卡片（可滑动）
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(2.dp, RoundedCornerShape(16.dp))
+                .offset { IntOffset(animatedOffset, 0) }
+                .pointerInput(Unit) {
+                    detectHorizontalDragGestures(
+                        onHorizontalDrag = { _, dragAmount ->
+                            // 左滑（负值）显示删除按钮
+                            if (dragAmount < -10 && !isSwiped) {
+                                isSwiped = true
+                            }
+                            // 右滑（正值）隐藏删除按钮
+                            if (dragAmount > 10 && isSwiped) {
+                                isSwiped = false
+                            }
+                        }
+                    )
+                },
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
+            shape = RoundedCornerShape(16.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // 左侧：分类图标和文字信息
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(
-                        text = transaction.category.take(1),
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isIncome) IncomeGreen else ExpenseRed
-                    )
-                }
-                
-                // 分类名称和备注
-                Column() {
-                    Text(
-                        text = transaction.category,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = TextPrimary
-                    )
-                    if (transaction.description.isNotEmpty()) {
+                    // 分类图标（显示分类首字母）
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(categoryColor),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Text(
-                            text = transaction.description,
-                            fontSize = 12.sp,
-                            color = TextSecondary
+                            text = transaction.category.take(1),
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isIncome) IncomeGreen else ExpenseRed
                         )
                     }
+                    
+                    // 分类名称和备注
+                    Column {
+                        Text(
+                            text = transaction.category,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = TextPrimary
+                        )
+                        if (transaction.description.isNotEmpty()) {
+                            Text(
+                                text = transaction.description,
+                                fontSize = 12.sp,
+                                color = TextSecondary
+                            )
+                        }
+                    }
                 }
-            }
-            
-            // 右侧：金额和删除按钮
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                // 金额显示
+                
+                // 右侧：金额显示
                 Text(
                     text = "$amountPrefix${String.format("%.2f", transaction.amount)}",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     color = amountColor
                 )
-                
-                // 删除按钮
-                IconButton(
-                    onClick = { showDeleteDialog = true },
-                    modifier = Modifier.size(24.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = "删除",
-                        tint = ExpenseRed.copy(alpha = 0.5f),
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
             }
         }
     }
@@ -392,7 +426,10 @@ fun TransactionItem(
     // 删除确认对话框
     if (showDeleteDialog) {
         AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
+            onDismissRequest = { 
+                showDeleteDialog = false
+                isSwiped = false // 关闭对话框时，卡片回到初始位置
+            },
             title = { 
                 Text(
                     "确认删除",
@@ -407,6 +444,7 @@ fun TransactionItem(
                     onClick = {
                         onDelete()
                         showDeleteDialog = false
+                        isSwiped = false // 删除后，卡片回到初始位置
                     }
                 ) {
                     Text(
@@ -417,11 +455,14 @@ fun TransactionItem(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) {
+                TextButton(onClick = { 
+                    showDeleteDialog = false
+                    isSwiped = false // 关闭对话框时，卡片回到初始位置
+                }) {
                     Text("取消")
                 }
             },
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(18.dp)
         )
     }
 }

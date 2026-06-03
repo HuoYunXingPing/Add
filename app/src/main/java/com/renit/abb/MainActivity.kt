@@ -4,13 +4,15 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,13 +25,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -66,7 +67,6 @@ class MainActivity : ComponentActivity() {
                         composable(Route.HOME) { 
                             HomeScreen(viewModel) 
                         }
-//                        composable(Route.EXPLORE) { ExploreScreen(viewModel) }
                         composable(Route.ADD_TRANSACTION) {
                             AddTransactionScreen(
                                 onNavigateBack = { navController.popBackStack() },
@@ -75,8 +75,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             )
                         }
-//                        composable(Route.MESSAGE) { ExploreScreen(viewModel) }
-                        composable(Route.MINE) { ExploreScreen(viewModel) }
+                        composable(Route.EXPLORE) { ExploreScreen(viewModel) }
                     }
                 }
             }
@@ -88,23 +87,19 @@ object Route {
     const val HOME = "home"
     const val EXPLORE = "explore"
     const val ADD_TRANSACTION = "add_transaction"
-    const val MESSAGE = "message"
-    const val MINE = "mine"
 }
 
 data class BottomNavItem(
     val route: String,
     @StringRes val title: Int,
-    @DrawableRes val icon: Int
+    val icon: ImageVector
 )
 
 @Composable
 fun BottomNavigationBar(navController: NavHostController) {
     val navItems = listOf(
-        BottomNavItem(Route.HOME, R.string.home, android.R.drawable.ic_menu_view),
-//        BottomNavItem(Route.EXPLORE, R.string.explore, android.R.drawable.ic_menu_search),
-//        BottomNavItem(Route.MESSAGE, R.string.message, android.R.drawable.ic_menu_recent_history),
-        BottomNavItem(Route.MINE, R.string.mine, android.R.drawable.ic_menu_myplaces)
+        BottomNavItem(Route.HOME, R.string.home, Icons.Outlined.Home),
+        BottomNavItem(Route.EXPLORE, R.string.explore, Icons.Outlined.Info)
     )
 
     Box {
@@ -139,7 +134,7 @@ fun BottomNavigationBar(navController: NavHostController) {
                 NavigationBarItem(
                     icon = {
                         Icon(
-                            painter = painterResource(item.icon),
+                            imageVector = item.icon,
                             contentDescription = "${item.title}"
                         )
                     },
